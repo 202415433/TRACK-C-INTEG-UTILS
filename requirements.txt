@@ -1,0 +1,32 @@
+# Dépendances Python pour Track C Integration API
+# Core FastAPI
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Middleware et sécurité
+python-multipart==0.0.6
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Base de données (optionnel pour plus tard)
+sqlalchemy==2.0.23
+alembic==1.12.1
+
+# Utilitaires
+python-dotenv==1.0.0
+requests==2.31.0
+
+# Tests
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.2
+
+# Développement
+black==23.11.0
+flake8==6.1.0
+isort==5.12.0
+
+# Monitoring et logging
+structlog==23.2.0
