@@ -9,59 +9,20 @@ from .models import (
     SimulationRequest, SimulationResult, PredictionRequest, PredictionResult,
     RiskLevel, RiskPrediction, InspectionHistory
 )
+from .simulation_engine import SPVSimulationEngine
 
 
 class SPVSimulatorService:
-    """Service de simulation SPV"""
+    """Service de simulation SPV avec moteur avancé"""
     
     def __init__(self):
-        self.base_cost_per_month = 4000
-        self.risk_multipliers = {
-            RiskLevel.LOW: 0.8,
-            RiskLevel.MEDIUM: 1.0,
-            RiskLevel.HIGH: 1.3
-        }
+        self.engine = SPVSimulationEngine()
     
     def run_simulation(self, request: SimulationRequest) -> SimulationResult:
         """
-        Exécute une simulation de coûts SPV
+        Exécute une simulation de coûts SPV avec le moteur avancé
         """
-        simulation_id = f"sim_{uuid.uuid4().hex[:10]}"
-        
-        # Calcul du coût de base
-        base_monthly_cost = self.base_cost_per_month * self.risk_multipliers[request.risk_level]
-        
-        # Application des paramètres additionnels
-        inflation_rate = request.parameters.get('inflation_rate', 0.02)
-        contingency = request.parameters.get('contingency', 0.10)
-        
-        # Génération de la répartition mensuelle avec variation
-        monthly_breakdown = []
-        for month in range(request.duration):
-            # Variation saisonnière simulée
-            seasonal_factor = 1 + 0.1 * random.sin(month * 3.14159 / 6)
-            # Inflation progressive
-            inflation_factor = (1 + inflation_rate) ** (month / 12)
-            
-            monthly_cost = base_monthly_cost * seasonal_factor * inflation_factor
-            monthly_breakdown.append(round(monthly_cost, 2))
-        
-        # Coût total avec contingence
-        total_base_cost = sum(monthly_breakdown)
-        total_cost = total_base_cost * (1 + contingency)
-        
-        # Évaluation du risque et confiance
-        confidence_score = self._calculate_confidence(request)
-        recommendations = self._generate_recommendations(request, total_cost)
-        
-        return SimulationResult(
-            simulation_id=simulation_id,
-            total_cost=round(total_cost, 2),
-            monthly_breakdown=monthly_breakdown,
-            risk_assessment=request.risk_level,
-            confidence_score=confidence_score,
-            recommendations=recommendations
-        )
+        return self.engine.run_simulation(request)
     
     def _calculate_confidence(self, request: SimulationRequest) -> float:
         """Calcule le score de confiance basé sur les paramètres"""
