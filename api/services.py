@@ -67,167 +67,17 @@ class SPVSimulatorService:
 
 
 class MAPAQRiskService:
-    """Service de prédiction de risque MAPAQ"""
+    """Service de prédiction de risque MAPAQ avec moteur avancé"""
     
     def __init__(self):
-        self.risk_factors = {
-            'inspection_history': 0.4,
-            'restaurant_type': 0.25,
-            'location': 0.15,
-            'years_operation': 0.1,
-            'employee_count': 0.1
-        }
+        from .prediction_engine import MAPAQPredictionEngine
+        self.engine = MAPAQPredictionEngine()
     
     def predict_risk(self, request: PredictionRequest) -> PredictionResult:
         """
-        Prédit le risque pour un restaurant
+        Exécute une prédiction de risque avec le moteur avancé
         """
-        prediction_id = f"pred_{uuid.uuid4().hex[:10]}"
-        restaurant = request.restaurant_data
-        
-        # Calcul des scores par facteur
-        factor_scores = self._calculate_factor_scores(restaurant)
-        
-        # Score de risque global
-        risk_probability = sum(
-            factor_scores[factor] * weight 
-            for factor, weight in self.risk_factors.items()
-        )
-        
-        # Catégorisation du risque
-        risk_category = self._categorize_risk(risk_probability)
-        
-        # Intervalle de confiance
-        confidence_interval = self._calculate_confidence_interval(risk_probability)
-        
-        # Prédiction de risque
-        risk_prediction = RiskPrediction(
-            risk_probability=round(risk_probability, 3),
-            risk_category=risk_category,
-            confidence_interval=confidence_interval,
-            factors=factor_scores
-        )
-        
-        # Recommandations
-        recommendations = self._generate_risk_recommendations(restaurant, risk_prediction)
-        
-        # Prochaine inspection suggérée
-        next_inspection = self._suggest_next_inspection(risk_category, request.prediction_horizon)
-        
-        return PredictionResult(
-            prediction_id=prediction_id,
-            restaurant_name=restaurant.name,
-            risk_prediction=risk_prediction,
-            recommendations=recommendations,
-            next_inspection_suggested=next_inspection
-        )
-    
-    def _calculate_factor_scores(self, restaurant) -> Dict[str, float]:
-        """Calcule les scores pour chaque facteur de risque"""
-        scores = {}
-        
-        # Score basé sur l'historique d'inspections
-        if restaurant.inspection_history:
-            avg_score = sum(insp.score for insp in restaurant.inspection_history) / len(restaurant.inspection_history)
-            scores['inspection_history'] = max(0, (100 - avg_score) / 100)
-        else:
-            scores['inspection_history'] = 0.5  # Score neutre si pas d'historique
-        
-        # Score basé sur le type de restaurant
-        type_risk = {
-            'fast_food': 0.7,
-            'restaurant': 0.5,
-            'cafe': 0.3,
-            'bar': 0.6,
-            'catering': 0.8
-        }
-        scores['restaurant_type'] = type_risk.get(restaurant.restaurant_type.value, 0.5)
-        
-        # Score basé sur la localisation (simulé)
-        high_risk_locations = ['montreal', 'toronto', 'vancouver']
-        location_lower = restaurant.location.lower()
-        if any(city in location_lower for city in high_risk_locations):
-            scores['location'] = 0.6
-        else:
-            scores['location'] = 0.4
-        
-        # Score basé sur les années d'opération
-        if restaurant.years_in_operation < 2:
-            scores['years_operation'] = 0.7
-        elif restaurant.years_in_operation < 5:
-            scores['years_operation'] = 0.5
-        else:
-            scores['years_operation'] = 0.3
-        
-        # Score basé sur le nombre d'employés
-        if restaurant.employee_count:
-            if restaurant.employee_count > 20:
-                scores['employee_count'] = 0.6
-            elif restaurant.employee_count > 10:
-                scores['employee_count'] = 0.4
-            else:
-                scores['employee_count'] = 0.3
-        else:
-            scores['employee_count'] = 0.4
-        
-        return scores
-    
-    def _categorize_risk(self, risk_probability: float) -> RiskLevel:
-        """Catégorise le niveau de risque"""
-        if risk_probability < 0.3:
-            return RiskLevel.LOW
-        elif risk_probability < 0.6:
-            return RiskLevel.MEDIUM
-        else:
-            return RiskLevel.HIGH
-    
-    def _calculate_confidence_interval(self, risk_prob: float) -> tuple[float, float]:
-        """Calcule l'intervalle de confiance"""
-        margin = 0.1
-        lower = max(0, risk_prob - margin)
-        upper = min(1, risk_prob + margin)
-        return (round(lower, 3), round(upper, 3))
-    
-    def _generate_risk_recommendations(self, restaurant, risk_prediction: RiskPrediction) -> List[str]:
-        """Génère des recommandations basées sur le risque"""
-        recommendations = []
-        
-        if risk_prediction.risk_category == RiskLevel.HIGH:
-            recommendations.append("Inspection prioritaire recommandée")
-            recommendations.append("Formation du personnel sur les bonnes pratiques")
-        
-        if risk_prediction.risk_category == RiskLevel.MEDIUM:
-            recommendations.append("Surveillance accrue recommandée")
-        
-        # Recommandations spécifiques selon les facteurs
-        factors = risk_prediction.factors
-        
-        if factors.get('inspection_history', 0) > 0.6:
-            recommendations.append("Améliorer les scores d'inspection précédents")
-        
-        if factors.get('years_operation', 0) > 0.6:
-            recommendations.append("Support additionnel pour nouveau établissement")
-        
-        if factors.get('employee_count', 0) > 0.5:
-            recommendations.append("Formation étendue pour équipe nombreuse")
-        
-        return recommendations
-    
-    def _suggest_next_inspection(self, risk_category: RiskLevel, horizon_months: int) -> datetime:
-        """Suggère la date de prochaine inspection"""
-        base_date = datetime.now()
-        
-        if risk_category == RiskLevel.HIGH:
-            days_ahead = 30  # 1 mois
-        elif risk_category == RiskLevel.MEDIUM:
-            days_ahead = 90  # 3 mois
-        else:
-            days_ahead = 180  # 6 mois
-        
-        # Ajustement selon l'horizon de prédiction
-        days_ahead = min(days_ahead, horizon_months * 30)
-        
-        return base_date + timedelta(days=days_ahead)
+        return self.engine.predict_risk(request)
 
 
 class HealthService:
