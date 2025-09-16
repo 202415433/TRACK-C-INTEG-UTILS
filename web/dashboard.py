@@ -92,46 +92,82 @@ class Dashboard:
     def create_recent_activity_table(self) -> DataTable:
         """Crée le tableau d'activité récente"""
         
+        # Données d'exemple pour les statistiques (contexte Montréal, Canada)
+        stats_data = [
+            {
+                "title": "Simulations SPV",
+                "value": "24",
+                "subtitle": "Ce mois",
+                "trend": "+12%",
+                "trend_positive": True,
+                "icon": "calculator"
+            },
+            {
+                "title": "Prédictions MAPAQ",
+                "value": "18",
+                "subtitle": "Ce mois", 
+                "trend": "+8%",
+                "trend_positive": True,
+                "icon": "target"
+            },
+            {
+                "title": "Coût Moyen",
+                "value": "52,3K$ CAD",
+                "subtitle": "Simulations SPV",
+                "trend": "-3%",
+                "trend_positive": False,
+                "icon": "dollar-sign"
+            },
+            {
+                "title": "Risque Moyen",
+                "value": "Moyen",
+                "subtitle": "Prédictions MAPAQ",
+                "trend": "Stable",
+                "trend_positive": True,
+                "icon": "shield"
+            }
+        ]
+        
         # Données d'exemple
         recent_data = [
             {
                 'id': 'sim_001',
                 'type': 'SPV',
                 'date': '2024-01-15 14:30',
-                'budget': '€45,000',
-                'result': 'Coût: €52,340',
-                'status': 'Terminé'
-            },
-            {
-                'id': 'pred_001',
-                'type': 'MAPAQ',
-                'date': '2024-01-15 11:20',
-                'budget': '€120,000',
-                'result': 'Risque: Medium (68%)',
-                'status': 'Terminé'
-            },
-            {
-                'id': 'sim_002',
-                'type': 'SPV',
-                'date': '2024-01-14 16:45',
-                'budget': '€80,000',
-                'result': 'Coût: €78,920',
+                'budget': '55 000$ CAD',
+                'result': 'Coût: 64 420$ CAD',
                 'status': 'Terminé'
             },
             {
                 'id': 'pred_002',
                 'type': 'MAPAQ',
-                'date': '2024-01-14 09:15',
-                'budget': '€200,000',
-                'result': 'Risque: High (82%)',
+                'date': '2024-01-15 11:20',
+                'budget': '37 000$ CAD',
+                'result': 'Risque: Moyen (68%)',
                 'status': 'Terminé'
             },
             {
                 'id': 'sim_003',
                 'type': 'SPV',
+                'date': '2024-01-14 16:45',
+                'budget': '74 000$ CAD',
+                'result': 'Coût: 88 485$ CAD',
+                'status': 'Terminé'
+            },
+            {
+                'id': 'pred_004',
+                'type': 'MAPAQ',
+                'date': '2024-01-14 09:15',
+                'budget': '31 000$ CAD',
+                'result': 'Risque: Élevé (82%)',
+                'status': 'Terminé'
+            },
+            {
+                'id': 'sim_005',
+                'type': 'SPV',
                 'date': '2024-01-13 13:10',
-                'budget': '€35,000',
-                'result': 'Coût: €41,250',
+                'budget': '43 000$ CAD',
+                'result': 'Coût: 50 825$ CAD',
                 'status': 'En cours'
             }
         ]
@@ -156,10 +192,10 @@ class Dashboard:
             component_id="dashboard-recent-table"
         )
         
-        # Actions du tableau
-        table.add_action("Voir Détails", "viewDetails", "eye")
-        table.add_action("Dupliquer", "duplicate", "copy")
-        table.add_action("Exporter", "export", "download")
+        # Actions du tableau (commentées temporairement)
+        # table.add_action("Voir Détails", "viewDetails", "eye")
+        # table.add_action("Dupliquer", "duplicate", "copy")
+        # table.add_action("Exporter", "export", "download")
         
         return table
     

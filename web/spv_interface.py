@@ -54,7 +54,7 @@ class SPVInterface:
         # Champ budget
         budget_field = FormField(
             field_type="number",
-            label="Budget disponible (€)",
+            label="Budget disponible ($ CAD)",
             placeholder="50000",
             value=50000,
             required=True,
@@ -102,7 +102,7 @@ class SPVInterface:
         location_field = FormField(
             field_type="text",
             label="Localisation du projet",
-            placeholder="Paris, France",
+            placeholder="Montréal, Québec",
             value="",
             required=False,
             help_text="Ville et pays du projet",
@@ -145,7 +145,7 @@ class SPVInterface:
         # Coût total
         total_cost_card = StatCard(
             title="Coût Total",
-            stat_value=f"{simulation_result.get('total_cost', 0):,.0f}€",
+            stat_value=f"{simulation_result.get('total_cost', 0):,.0f}$ CAD",
             stat_label="Estimation finale",
             stat_change="+2.5%",
             stat_trend="up",
@@ -207,7 +207,7 @@ class SPVInterface:
             breakdown_content += f"""
                 <div class='tc-cost-item'>
                     <div class='tc-cost-label'>{category.replace('_', ' ').title()}</div>
-                    <div class='tc-cost-amount'>{amount:,.0f}€</div>
+                    <div class='tc-cost-amount'>{amount:,.0f}$ CAD</div>
                     <div class='tc-cost-percentage'>({percentage:.1f}%)</div>
                 </div>
             """
@@ -421,18 +421,13 @@ class SPVInterface:
         
         return html_content
     
-    def get_form_data_as_simulation_request(self, form_data: Dict[str, Any]) -> SimulationRequest:
-        """Convertit les données du formulaire en SimulationRequest"""
+    def get_form_data_as_simulation_request(self, form_data: Dict[str, Any]):
+        """Convertit les données du formulaire en dictionnaire de requête"""
         
-        # Mapping du niveau de risque
-        risk_mapping = {
-            'low': RiskLevel.LOW,
-            'medium': RiskLevel.MEDIUM,
-            'high': RiskLevel.HIGH
+        return {
+            'duration': int(form_data.get('spv-duration', 12)),
+            'budget': float(form_data.get('spv-budget', 50000)),
+            'risk_level': form_data.get('spv-risk-level', 'medium'),
+            'team_size': int(form_data.get('spv-team-size', 5)),
+            'location': form_data.get('spv-location', '')
         }
-        
-        return SimulationRequest(
-            duration=int(form_data.get('spv-duration', 12)),
-            budget=float(form_data.get('spv-budget', 50000)),
-            risk_level=risk_mapping.get(form_data.get('spv-risk-level', 'medium'), RiskLevel.MEDIUM)
-        )

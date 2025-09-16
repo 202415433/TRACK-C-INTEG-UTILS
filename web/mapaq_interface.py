@@ -102,9 +102,9 @@ class MAPAQInterface:
         # Champ budget
         budget_field = FormField(
             field_type="number",
-            label="Budget du projet (€)",
-            placeholder="100000",
-            value=100000,
+            label="Budget du projet ($ CAD)",
+            placeholder="130000",
+            value=130000,
             required=True,
             help_text="Budget total alloué au projet",
             component_id="mapaq-budget"
@@ -140,7 +140,7 @@ class MAPAQInterface:
         regulatory_field = FormField(
             field_type="textarea",
             label="Contraintes réglementaires",
-            placeholder="RGPD, SOX, HIPAA...",
+            placeholder="PIPEDA, Loi 25, SOX, HIPAA...",
             value="",
             required=False,
             help_text="Principales contraintes réglementaires applicables",
@@ -480,14 +480,15 @@ class MAPAQInterface:
         
         return html_content
     
-    def get_form_data_as_prediction_request(self, form_data: Dict[str, Any]) -> PredictionRequest:
-        """Convertit les données du formulaire en PredictionRequest"""
+    def get_form_data_as_prediction_request(self, form_data: Dict[str, Any]):
+        """Convertit les données du formulaire en dictionnaire de requête"""
         
-        return PredictionRequest(
-            historical_incidents=int(form_data.get('mapaq-incidents', 0)),
-            team_experience=float(form_data.get('mapaq-experience', 5)),
-            project_complexity=int(form_data.get('mapaq-complexity', 5)),
-            budget=float(form_data.get('mapaq-budget', 100000)),
-            project_type=form_data.get('mapaq-project-type', 'software'),
-            geographical_region=form_data.get('mapaq-region', 'europe')
-        )
+        return {
+            'historical_incidents': int(form_data.get('mapaq-incidents', 0)),
+            'team_experience': float(form_data.get('mapaq-experience', 5)),
+            'project_complexity': int(form_data.get('mapaq-complexity', 5)),
+            'budget': float(form_data.get('mapaq-budget', 100000)),
+            'project_type': form_data.get('mapaq-project-type', 'software'),
+            'geographical_region': form_data.get('mapaq-region', 'europe'),
+            'regulatory_constraints': form_data.get('mapaq-regulatory', '')
+        }

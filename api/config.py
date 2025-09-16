@@ -5,7 +5,6 @@ Inspiré de l'architecture Track-A-FACE
 import os
 from pathlib import Path
 from typing import List, Dict, Any
-from pydantic_settings import BaseSettings
 
 
 # Chemins du projet
@@ -16,8 +15,8 @@ EXPORTS_DIR = PROJECT_ROOT / "exports"
 TESTS_DIR = PROJECT_ROOT / "tests"
 
 
-class Settings(BaseSettings):
-    """Configuration de l'application basée sur les variables d'environnement"""
+class Settings:
+    """Configuration de l'application"""
     
     # Configuration de l'application
     app_name: str = "Track C Integration API"
@@ -46,9 +45,6 @@ class Settings(BaseSettings):
     jwt_secret: str = "track-c-jwt-secret"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 30
-    
-    class Config:
-        env_file = ".env"
 
 
 # Configuration base de données (inspiré de Track-A-FACE)
