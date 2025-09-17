@@ -13,16 +13,26 @@ from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import os
 from typing import Dict, Any
+from datetime import datetime
 
 # Imports API
 from api.simulation_engine import SPVSimulationEngine
 from api.prediction_engine import MAPAQPredictionEngine
 from api.web_models import WebSimulationRequest, WebPredictionRequest, WebSimulationResult, WebPredictionResult
-
-# Imports interfaces web
+from api.reports_engine import ReportsEngine
+from api.cache_manager import global_cache
+from api.performance_optimizer import (
+    performance_optimizer, 
+    performance_monitor, 
+    optimize_query,
+    CompressionManager
+)
+from api.load_tester import load_test_manager
+from web.advanced_dashboard import AdvancedDashboard
 from web.spv_interface import SPVInterface
 from web.mapaq_interface import MAPAQInterface
 from web.dashboard import Dashboard
+from web.performance_dashboard import PerformanceDashboard
 
 
 # Configuration de l'application
@@ -51,10 +61,14 @@ if os.path.exists("static"):
 spv_engine = SPVSimulationEngine()
 mapaq_engine = MAPAQPredictionEngine()
 
-# Initialisation des interfaces
+# Initialiser les composants
+dashboard = Dashboard()
 spv_interface = SPVInterface()
 mapaq_interface = MAPAQInterface()
-dashboard = Dashboard()
+advanced_dashboard = AdvancedDashboard()
+performance_dashboard = PerformanceDashboard()
+reports_engine = ReportsEngine()
+compression_manager = CompressionManager()
 
 
 # ===========================================
@@ -152,10 +166,27 @@ async def root():
     return dashboard.generate_html_page()
 
 
-@app.get("/dashboard", response_class=HTMLResponse)
+@app.get("/dashboard")
 async def dashboard_page():
-    """Page du tableau de bord"""
-    return dashboard.generate_html_page()
+    """Page du tableau de bord principal"""
+    try:
+        dashboard = Dashboard()
+        html_content = dashboard.generate_html_page()
+        return HTMLResponse(content=html_content)
+    except Exception as e:
+        logger.error(f"Erreur dashboard: {e}")
+        return HTMLResponse(content=create_error_page("Erreur Dashboard", str(e)), status_code=500)
+
+@app.get("/advanced-dashboard")
+async def advanced_dashboard_page():
+    """Page du tableau de bord avancé"""
+    return HTMLResponse(content=advanced_dashboard.generate_html_page())
+
+
+@app.get("/performance-dashboard")
+async def performance_dashboard_page():
+    """Page du tableau de bord de performance"""
+    return HTMLResponse(content=performance_dashboard.generate_html_page())
 
 
 @app.get("/simulate", response_class=HTMLResponse)
@@ -175,32 +206,14 @@ async def predict_page():
 # ===========================================
 
 @app.get("/api/dashboard/stats")
-async def dashboard_stats():
-    """Statistiques pour le tableau de bord"""
-    return {
-        "simulations_count": 24,
-        "predictions_count": 18,
-        "avg_cost": 67200,
-        "avg_risk": "medium",
-        "recent_activity": [
-            {
-                "id": "sim_001",
-                "type": "SPV",
-                "date": "2024-01-15 14:30",
-                "budget": "€45,000",
-                "result": "Coût: €52,340",
-                "status": "Terminé"
-            },
-            {
-                "id": "pred_001",
-                "type": "MAPAQ",
-                "date": "2024-01-15 11:20",
-                "budget": "€120,000",
-                "result": "Risque: Medium (68%)",
-                "status": "Terminé"
-            }
-        ]
-    }
+@optimize_query(cache_ttl=300)
+async def get_dashboard_stats():
+    """Récupère les statistiques du tableau de bord"""
+    try:
+        stats = dashboard.get_dashboard_stats()
+        return stats
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/api/chart-data/{chart_type}")
@@ -226,6 +239,97 @@ async def chart_data(chart_type: str):
         }
     else:
         raise HTTPException(status_code=404, detail="Type de graphique non trouvé")
+
+
+@app.get("/api/dashboard/charts")
+async def get_dashboard_charts():
+    """Retourne les données pour les graphiques du dashboard"""
+    try:
+        # Données simulées pour les graphiques
+        chart_data = {
+            "cost_evolution": {
+                "labels": ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun"],
+                "datasets": [{
+                    "label": "Coûts Moyens ($ CAD)",
+                    "data": [45000, 52000, 48000, 55000, 51000, 58000],
+                    "borderColor": "#3b82f6",
+                    "backgroundColor": "#3b82f620"
+                }]
+            },
+            "risk_distribution": {
+                "labels": ["Faible", "Moyen", "Élevé"],
+                "datasets": [{
+                    "data": [45, 35, 20],
+                    "backgroundColor": ["#10b981", "#f59e0b", "#ef4444"]
+                }]
+            }
+        }
+        return chart_data
+    except Exception as e:
+        logger.error(f"Erreur charts dashboard: {e}")
+        return {"error": str(e)}
+
+@app.post("/api/reports/generate")
+async def generate_report(report_config: dict):
+    """Génère un rapport dans le format spécifié"""
+    try:
+        # Récupération des données pour le rapport
+        from web.advanced_dashboard import AdvancedMetricsEngine
+        metrics_engine = AdvancedMetricsEngine()
+        
+        time_series_data = metrics_engine.generate_time_series_data(30)
+        kpis_data = metrics_engine.calculate_kpis(time_series_data)
+        analysis_data = metrics_engine.generate_comparative_analysis(time_series_data)
+        
+        # Configuration du rapport
+        config = ReportConfig(
+            title=report_config.get("title", "Rapport Track-C Integration"),
+            subtitle=report_config.get("subtitle", "Analyse des Performances"),
+            company="Montréal, QC - Canada",
+            date_range=report_config.get("date_range", 30)
+        )
+        
+        # Conversion des KPIs pour le moteur de rapports
+        kpis_dict = []
+        for kpi in kpis_data:
+            kpis_dict.append({
+                'name': kpi.name,
+                'value': kpi.value,
+                'previous_value': kpi.previous_value,
+                'unit': kpi.unit,
+                'change_percent': kpi.change_percent
+            })
+        
+        # Génération du rapport
+        report_type = report_config.get("format", "excel")
+        results = reports_engine.generate_comprehensive_report(
+            time_series_data,
+            kpis_dict,
+            analysis_data,
+            report_type,
+            config
+        )
+        
+        return {
+            "success": True,
+            "files_generated": results,
+            "available_formats": reports_engine.get_available_formats()
+        }
+        
+    except Exception as e:
+        logger.error(f"Erreur génération rapport: {e}")
+        return {"success": False, "error": str(e)}
+
+@app.get("/api/reports/formats")
+async def get_available_report_formats():
+    """Retourne les formats de rapport disponibles"""
+    return {
+        "formats": reports_engine.get_available_formats(),
+        "dependencies": {
+            "excel": "openpyxl" in str(type(reports_engine.excel_generator)),
+            "pdf": "reportlab" in str(type(reports_engine.pdf_generator))
+        }
+    }
 
 
 # ===========================================
