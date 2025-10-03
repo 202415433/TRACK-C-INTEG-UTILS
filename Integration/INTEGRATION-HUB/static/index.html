@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INTEGRATION-HUB - Track A - FACE</title>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 0; }
+        .nav { display: flex; justify-content: space-between; align-items: center; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-link { color: white; text-decoration: none; padding: 10px 15px; border-radius: 5px; background: rgba(255,255,255,0.1); }
+        .nav-link:hover { background: rgba(255,255,255,0.2); }
+        .main { padding: 40px 0; }
+        .card { background: white; border-radius: 10px; padding: 30px; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .btn { padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; font-weight: 500; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5a6fd8; }
+        .grid { display: grid; gap: 20px; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .status { padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .status-success { background: #d4edda; color: #155724; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .result { background: #f8f9fa; padding: 20px; border-radius: 5px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="nav">
+                    <div>
+                        <h1>💰 Track A - FACE</h1>
+                        <p>Calculateur Financier - Analyse des Coûts</p>
+                    </div>
+                    <div class="nav-links">
+                        <a href="/dashboard/unified" class="nav-link">🎛️ Dashboard Unifié</a>
+                        <a href="/mapaq" class="nav-link">🗺️ Track B - MAPAQ</a>
+                        <a href="#" onclick="showTrackCInfo()" class="nav-link">🔗 Track C - INTEG</a>
+                        <a href="/docs" class="nav-link">📖 Documentation</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="container">
+                <div class="grid grid-2">
+                    <!-- Formulaire de simulation -->
+                    <div class="card">
+                        <h2>🧮 Nouvelle Simulation</h2>
+                        <form id="simulationForm">
+                            <div class="form-group">
+                                <label class="form-label">Nom de la session</label>
+                                <input type="text" class="form-input" id="sessionName" value="Simulation FACE" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Type de restaurant</label>
+                                <select class="form-input" id="restaurantTheme">
+                                    <option value="casual_dining">Restaurant décontracté</option>
+                                    <option value="fine_dining">Restaurant gastronomique</option>
+                                    <option value="fast_food">Restauration rapide</option>
+                                    <option value="cafe">Café/Bistro</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                💰 Calculer les Coûts
+                            </button>
+                        </form>
+                        <div id="simulationResult"></div>
+                    </div>
+
+                    <!-- Statut du système -->
+                    <div class="card">
+                        <h2>📊 Statut du Système</h2>
+                        <div id="systemStatus">
+                            <div class="status status-success">
+                                ✅ Serveur INTEGRATION-HUB opérationnel
+                            </div>
+                            <div class="status status-success">
+                                ✅ Moteur de calcul FACE disponible
+                            </div>
+                            <div class="status status-success">
+                                ✅ API unifiée fonctionnelle
+                            </div>
+                        </div>
+                        
+                        <h3>🔗 Navigation Rapide</h3>
+                        <div style="margin-top: 15px;">
+                            <a href="/dashboard/unified" class="btn btn-primary" style="margin: 5px;">Dashboard Unifié</a>
+                            <a href="/mapaq" class="btn btn-primary" style="margin: 5px;">MAPAQ Dashboard</a>
+                            <a href="/docs" class="btn btn-primary" style="margin: 5px;">Documentation API</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Fonction pour Track C
+        function showTrackCInfo() {
+            alert('Track C - INTEG-UTILS\n\n🔗 Hub d\'Intégration\n\nComposants UI partagés et orchestration des services :\n\n• NotificationComponent\n• LoadingComponent  \n• ModalComponent\n• SessionManager\n• ServiceOrchestrator\n• QueueManager\n\nAccédez au Dashboard Unifié pour plus de détails :\nhttp://localhost:8000/dashboard/unified');
+        }
+
+        // Gestion du formulaire de simulation
+        document.getElementById('simulationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const sessionName = document.getElementById('sessionName').value;
+            const restaurantTheme = document.getElementById('restaurantTheme').value;
+            const resultDiv = document.getElementById('simulationResult');
+            
+            resultDiv.innerHTML = '<div class="status">⏳ Calcul en cours...</div>';
+            
+            try {
+                const response = await fetch('/api/v1/face/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_name: sessionName,
+                        restaurant_theme: restaurantTheme
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const results = data.results;
+                    resultDiv.innerHTML = `
+                        <div class="result">
+                            <h3>✅ Simulation terminée !</h3>
+                            <p><strong>Coût Total:</strong> ${results.cout_total?.toLocaleString() || 0}$ CAD</p>
+                            <hr style="margin: 15px 0;">
+                            <p><strong>Personnel:</strong> ${results.personnel?.toLocaleString() || 0}$ CAD</p>
+                            <p><strong>Équipement:</strong> ${results.equipement?.toLocaleString() || 0}$ CAD</p>
+                            <p><strong>Immobilier:</strong> ${results.immobilier?.toLocaleString() || 0}$ CAD</p>
+                            <p><strong>Opérationnel:</strong> ${results.operationnel?.toLocaleString() || 0}$ CAD</p>
+                            <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                                Type d'analyse: ${data.analysis_type} | Statut: ${data.status}
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    throw new Error('Erreur de simulation');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="status status-error">
+                        ❌ Erreur lors de la simulation: ${error.message}
+                    </div>
+                `;
+            }
+        });
+        
+        console.log('✅ Track A - FACE chargé avec succès !');
+    </script>
+</body>
+</html>

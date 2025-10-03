@@ -1,0 +1,83 @@
+# ===========================================
+# Docker Compose pour INTEGRATION-HUB
+# Stack complète : App + PostgreSQL + Redis
+# ===========================================
+
+version: '3.8'
+
+services:
+  # Base de données PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: integration-hub-db
+    environment:
+      POSTGRES_DB: integration_hub
+      POSTGRES_USER: integration_user
+      POSTGRES_PASSWORD: integration_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - integration-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U integration_user -d integration_hub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Cache Redis
+  redis:
+    image: redis:7-alpine
+    container_name: integration-hub-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - integration-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Application principale
+  app:
+    build: .
+    container_name: integration-hub-app
+    environment:
+      - DATABASE_URL=postgresql://integration_user:integration_pass@postgres:5432/integration_hub
+      - REDIS_URL=redis://redis:6379/0
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DEBUG=false
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/app/logs
+      - ./exports:/app/exports
+      - ../Track-A-FACE:/app/tracks/track-a:ro
+      - ../TRACK-B-MAPAQ:/app/tracks/track-b:ro
+      - ../Tract-C/TRACK-C-INTEG-UTILS:/app/tracks/track-c:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - integration-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  integration-network:
+    driver: bridge
