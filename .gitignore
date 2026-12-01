@@ -1,0 +1,55 @@
+
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Environnements virtuels Python
+venv/
+.venv/
+env/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Fichiers temporaires
+*.tmp
+*.log
+
+# Données locales
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Cache applicatif
+/cache/
+
+# Journaux et rapports générés
+logs/
+exports/
+test_results/
+
+# Sécurité
+*.pem
+*.key
+secrets/
+
+# Frontend
+node_modules/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+.vs/
+
+# Windows
+Thumbs.db
+Desktop.ini
